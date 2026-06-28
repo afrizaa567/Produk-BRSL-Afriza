@@ -1,0 +1,177 @@
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<div id="canvas-container">
+    <div id="instruction">👆 Sentuh &amp; Geser memutar | Cubit untuk Zoom</div>
+</div>
+
+<div id="top-bar">
+    <select id="shape-select">
+        <option value="tabung">🔵 Tabung</option>
+        <option value="kerucut">🟢 Kerucut</option>
+        <option value="bola">🔴 Bola</option>
+    </select>
+    <button id="btn-trans" class="btn-icon" title="Toggle Transparan">👁</button>
+    <button id="btn-panel" class="btn-icon" title="Buka Kontrol">⚙️</button>
+</div>
+
+<div id="ui-panel">
+    <div id="panel-handle" onclick="togglePanel()">
+        <div id="handle-bar"></div>
+        <span id="handle-label">Kontrol &amp; Rumus</span>
+    </div>
+
+    <div id="panel-content">
+        <h2 class="desktop-only title-box">Peraga Digital Bangun Ruang Sisi Lengkung</h2>
+
+        <div class="desktop-only control-group" style="margin-top: 8px;">
+            <label for="shape-select-desktop">Pilih Bangun Ruang:</label>
+            <select id="shape-select-desktop">
+                <option value="tabung">Tabung (Silinder)</option>
+                <option value="kerucut">Kerucut</option>
+                <option value="bola">Bola</option>
+            </select>
+        </div>
+
+        <button id="btn-trans-desktop" class="btn-action desktop-only">Mode: Solid (Klik untuk Kaca Transparan)</button>
+
+        <!-- DIMENSI BANGUN -->
+        <div class="section-divider">
+            <span class="divider-icon">📐</span>
+            <span>Dimensi Bangun</span>
+        </div>
+
+        <div class="dimension-card">
+            <div class="control-group" id="r-group">
+                <label>Jari-jari (r): <span id="r-val" class="value-display">5</span> cm</label>
+                <input type="range" id="radius" class="slider-dimension" min="2" max="10" step="0.5" value="5">
+            </div>
+            <div class="control-group" id="t-group">
+                <label>Tinggi (t): <span id="t-val" class="value-display">8</span> cm</label>
+                <input type="range" id="height" class="slider-dimension" min="2" max="15" step="0.5" value="8">
+            </div>
+        </div>
+
+        <!-- MATH PANEL -->
+        <div id="math-panel">
+            <div class="math-row" id="row-alas">
+                <p class="math-title">Luas Alas</p>
+                <div class="math-formula" id="formula-la">πr²</div>
+                <p class="math-result">L = <span id="la-result">0</span> cm²</p>
+            </div>
+            <div class="math-row" id="row-selimut">
+                <p class="math-title">Luas Selimut</p>
+                <div class="math-formula" id="formula-ls">2πrt</div>
+                <p class="math-result">L = <span id="ls-result">0</span> cm²</p>
+            </div>
+            <div class="math-row">
+                <p class="math-title">Luas Permukaan Total</p>
+                <div class="math-formula" id="formula-lp">2πr(r + t)</div>
+                <p class="math-result">L = <span id="lp-result">0</span> cm²</p>
+            </div>
+            <div class="math-row">
+                <p class="math-title">Volume</p>
+                <div class="math-formula" id="formula-v">πr²t</div>
+                <p class="math-result">V = <span id="vol-result">0</span> cm³</p>
+            </div>
+        </div>
+
+        <!-- JARING-JARING -->
+        <div class="section-divider">
+            <span class="divider-icon">🌐</span>
+            <span id="lbl-net-section">Jaring-Jaring</span>
+        </div>
+
+        <div class="control-group">
+            <label><span id="lbl-net">Mode Jaring-Jaring:</span> <span id="p1-val" class="value-display">0</span>%</label>
+            <input type="range" id="net-slider" class="slider-net" min="0" max="100" step="1" value="0">
+        </div>
+
+        <!-- BOLA CONTROLS -->
+        <div class="control-group" id="pecah-group" style="display: none;">
+            <label>Pecah Bola (Serpihan): <span id="p-pecah-val" class="value-display">0</span>%</label>
+            <input type="range" id="pecah-slider" class="slider-pecah" min="0" max="100" step="1" value="0">
+        </div>
+
+        <div class="control-group" id="transmute-group" style="display: none;">
+            <label>Transmutasi 4 Lingkaran: <span id="p2-val" class="value-display">0</span>%</label>
+            <p id="transmute-hint" class="subtle-hint">Geser slider Pecah Bola ke ≥ 20% dulu</p>
+            <input type="range" id="transmute-slider" class="slider-transmute" min="0" max="100" step="1" value="0" disabled style="opacity: 0.4;">
+        </div>
+
+        <!-- PROOF TABUNG ACCORDION -->
+        <div id="proof-tabung-group" style="display:none;">
+            <div class="accordion-header" onclick="toggleAccordion('acc-tabung')">
+                <span>📐 Pembuktian Rumus Tabung</span>
+                <span class="acc-arrow" id="arrow-acc-tabung">▶</span>
+            </div>
+            <div class="accordion-body" id="acc-tabung">
+                <p class="subtle-hint" id="hint-tabung">Aktifkan Mode Kaca terlebih dahulu</p>
+                <div class="control-group">
+                    <label>Luas Alas &amp; Tutup — Tembereng: <span id="p-la-val" class="value-display">0</span>%</label>
+                    <input type="range" id="proof-la-slider" class="slider-proof" min="0" max="100" step="1" value="0">
+                </div>
+                <div class="control-group">
+                    <label>Luas Selimut — Spiral: <span id="p-ls-val" class="value-display">0</span>%</label>
+                    <input type="range" id="proof-ls-slider" class="slider-proof" min="0" max="100" step="1" value="0">
+                </div>
+                <div class="control-group">
+                    <label>Luas Permukaan Total: <span id="p-lp-val" class="value-display">0</span>%</label>
+                    <input type="range" id="proof-lp-slider" class="slider-proof" min="0" max="100" step="1" value="0">
+                </div>
+                <div class="control-group">
+                    <label>Volume — Isi Air: <span id="p-vol-val" class="value-display">0</span>%</label>
+                    <input type="range" id="proof-vol-slider" class="slider-proof-vol" min="0" max="100" step="1" value="0">
+                </div>
+            </div>
+        </div>
+
+        <!-- PROOF KERUCUT ACCORDION -->
+        <div id="proof-kerucut-group" style="display:none;">
+            <div class="accordion-header kerucut" onclick="toggleAccordion('acc-kerucut')">
+                <span>📐 Pembuktian Rumus Kerucut</span>
+                <span class="acc-arrow" id="arrow-acc-kerucut">▶</span>
+            </div>
+            <div class="accordion-body" id="acc-kerucut">
+                <p class="subtle-hint" id="hint-kerucut">Aktifkan Mode Kaca terlebih dahulu</p>
+                <div class="control-group">
+                    <label>Luas Alas — Tembereng: <span id="pk-la-val" class="value-display">0</span>%</label>
+                    <input type="range" id="proof-k-la-slider" class="slider-proof" min="0" max="100" step="1" value="0">
+                </div>
+                <div class="control-group">
+                    <label>Luas Selimut — Spiral: <span id="pk-ls-val" class="value-display">0</span>%</label>
+                    <input type="range" id="proof-k-ls-slider" class="slider-proof" min="0" max="100" step="1" value="0">
+                </div>
+                <div class="control-group">
+                    <label>Luas Permukaan Total: <span id="pk-lp-val" class="value-display">0</span>%</label>
+                    <input type="range" id="proof-k-lp-slider" class="slider-proof" min="0" max="100" step="1" value="0">
+                </div>
+                <div class="control-group">
+                    <label>Volume — 3x Tuang: <span id="pk-vol-val" class="value-display">0</span>%</label>
+                    <input type="range" id="proof-k-vol-slider" class="slider-proof-vol" min="0" max="300" step="1" value="0">
+                </div>
+            </div>
+        </div>
+
+        <!-- PROOF BOLA ACCORDION -->
+        <div id="proof-bola-group" style="display:none;">
+            <div class="accordion-header bola" onclick="toggleAccordion('acc-bola')">
+                <span>📐 Pembuktian Luas &amp; Volume</span>
+                <span class="acc-arrow" id="arrow-acc-bola">▶</span>
+            </div>
+            <div class="accordion-body" id="acc-bola">
+                <p class="subtle-hint" id="hint-bola">Aktifkan Mode Kaca terlebih dahulu</p>
+                <div class="control-group">
+                    <label>Luas Permukaan Total: <span id="pb-lp-val" class="value-display">0</span>%</label>
+                    <input type="range" id="proof-b-lp-slider" class="slider-proof" min="0" max="100" step="1" value="0">
+                </div>
+                <div class="control-group">
+                    <label>Volume Bola — Isi Air: <span id="pb-vol-val" class="value-display">0</span>%</label>
+                    <input type="range" id="proof-b-vol-slider" class="slider-proof-vol" min="0" max="100" step="1" value="0">
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="overlay" onclick="closePanel()"></div>
